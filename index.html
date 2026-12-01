@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7e3e8">
+<title>Маюша 💌</title>
+
+<!-- Единственный внешний ресурс — шрифты Google (есть кириллица) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ================= ЦВЕТА (можно менять) ================= */
+  :root {
+    --powder:   #f6d5dc;  /* пудрово-розовый */
+    --powder-2: #fbe9ee;
+    --lavender: #d9cdf0;  /* лавандовый */
+    --cream:    #fff8ef;  /* кремовый */
+    --gold:     #c9a24d;  /* золотой акцент */
+    --gold-2:   #e8cf8f;
+    --text:     #5a4452;  /* мягкий тёмный для текста */
+    --heart:    #e86a8a;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Nunito', system-ui, sans-serif;
+    color: var(--text);
+    background: linear-gradient(160deg, var(--cream) 0%, var(--powder) 55%, var(--lavender) 100%);
+    background-attachment: fixed;
+    overflow: hidden;
+  }
+
+  /* ================= ФОН: парящие сердечки и лепестки ================= */
+  .layer { position: fixed; inset: -20px; pointer-events: none; transition: transform .4s ease-out; z-index: 0; }
+  .float-heart {
+    position: absolute; bottom: -40px; opacity: 0;
+    animation: floatUp linear infinite;
+    will-change: transform, opacity;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+    10%  { opacity: .75; }
+    50%  { transform: translateY(-55vh) translateX(18px) rotate(12deg); }
+    100% { transform: translateY(-115vh) translateX(-14px) rotate(-10deg); opacity: 0; }
+  }
+  .petal {
+    position: absolute; top: -30px; width: 14px; height: 18px;
+    background: linear-gradient(135deg, #f9c7d3, #f1a6ba);
+    border-radius: 150% 0 150% 0;
+    opacity: 0; animation: petalFall linear infinite;
+    will-change: transform;
+  }
+  @keyframes petalFall {
+    0%   { transform: translate(0,0) rotate(0deg); opacity: 0; }
+    10%  { opacity: .9; }
+    100% { transform: translate(60px, 110vh) rotate(540deg); opacity: .2; }
+  }
+
+  /* ================= ЭКРАНЫ ================= */
+  .screen {
+    position: fixed; inset: 0; z-index: 1;
+    display: flex; flex-direction: column; align-items: center;
+    padding: max(24px, env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom));
+    opacity: 0; visibility: hidden; transform: translateY(24px);
+    transition: opacity .9s ease, transform .9s ease, visibility .9s;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  .screen.active { opacity: 1; visibility: visible; transform: none; }
+  .inner { margin: auto; width: 100%; max-width: 420px; text-align: center; }
+
+  /* ---------- Экран 1 ---------- */
+  .title {
+    font-family: 'Marck Script', cursive;
+    font-size: clamp(64px, 22vw, 96px);
+    line-height: 1;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-2) 45%, var(--gold) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 10px rgba(201,162,77,.25));
+    animation: pop 1.6s cubic-bezier(.2,1.2,.3,1) both;
+  }
+  .subtitle { margin-top: 14px; font-size: 17px; opacity: .8; animation: fadeIn 2s .9s both; }
+  @keyframes pop { 0% { transform: scale(.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .big-heart { font-size: 54px; margin-bottom: 10px; display: inline-block; animation: beat 1.6s ease-in-out infinite; }
+  @keyframes beat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.12); } }
+
+  /* ---------- Кнопки ---------- */
+  .btn {
+    margin-top: 28px; padding: 15px 30px; border: 0; border-radius: 999px;
+    font: 700 17px 'Nunito', sans-serif; color: #fff; cursor: pointer;
+    background: linear-gradient(135deg, #ec8aa5, var(--heart));
+    box-shadow: 0 8px 22px rgba(232,106,138,.38), inset 0 0 0 1px rgba(255,255,255,.35);
+    transition: transform .2s, box-shadow .2s;
+    animation: fadeIn 1.6s 1.4s both;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn.ghost {
+    background: rgba(255,255,255,.6); color: var(--text);
+    box-shadow: 0 4px 14px rgba(150,120,160,.18), inset 0 0 0 1.5px var(--gold-2);
+    font-size: 15px; padding: 12px 22px; margin-top: 14px; animation: none;
+  }
+
+  /* ---------- Экран 2: письмо ---------- */
+  .letter {
+    background: rgba(255,251,245,.82);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    border-radius: 24px; padding: 30px 24px 26px;
+    box-shadow: 0 14px 40px rgba(160,120,170,.22), inset 0 0 0 1.5px var(--gold-2);
+    text-align: left; margin: 20px 0;
+  }
+  .letter h2 {
+    font-family: 'Marck Script', cursive; font-weight: 400;
+    font-size: 40px; color: var(--gold); text-align: center; margin-bottom: 18px;
+  }
+  .letter p {
+    font-size: 17px; line-height: 1.65; margin-bottom: 16px;
+    opacity: 0; transform: translateY(14px);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+  .letter p.show { opacity: 1; transform: none; }
+  .letter .sign {
+    font-family: 'Marck Script', cursive; font-size: 30px; color: var(--heart);
+    text-align: right; margin: 6px 0 0;
+  }
+  .letter .btn { display: block; margin: 22px auto 0; animation: none; }
+
+  /* ---------- Экран 3: финал ---------- */
+  .final-title {
+    font-family: 'Marck Script', cursive; font-size: clamp(44px, 14vw, 66px); line-height: 1.1;
+    background: linear-gradient(135deg, var(--heart), #c98ad9);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .egg-msg {
+    margin-top: 22px; min-height: 80px; font-size: 19px; line-height: 1.5; font-weight: 600;
+    opacity: 0; transform: scale(.9); transition: all .7s cubic-bezier(.2,1.3,.3,1);
+  }
+  .egg-msg.show { opacity: 1; transform: scale(1); }
+  .row { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+  /* ---------- Кнопка музыки (всегда в углу) ---------- */
+  .music {
+    position: fixed; top: max(14px, env(safe-area-inset-top)); right: 14px; z-index: 10;
+    border: 0; border-radius: 999px; padding: 9px 14px;
+    font: 600 13px 'Nunito', sans-serif; color: var(--text); cursor: pointer;
+    background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1.5px var(--gold-2);
+    backdrop-filter: blur(4px);
+  }
+
+  /* ---------- Всплеск сердечек по тапу ---------- */
+  .burst {
+    position: fixed; z-index: 20; pointer-events: none; font-size: 22px;
+    animation: burst 1.4s ease-out forwards;
+  }
+  @keyframes burst {
+    0%   { transform: translate(-50%,-50%) scale(.4); opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2) rotate(var(--rot)); opacity: 0; }
+  }
+
+  /* ---------- Тост ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 30px; transform: translate(-50%, 30px); z-index: 30;
+    background: var(--text); color: #fff; padding: 11px 20px; border-radius: 999px; font-size: 14px;
+    opacity: 0; transition: all .4s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Уважаем настройку «уменьшить анимацию» */
+  @media (prefers-reduced-motion: reduce) {
+    .float-heart, .petal, .big-heart { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Фон -->
+<div class="layer" id="layerHearts"></div>
+<div class="layer" id="layerPetals"></div>
+
+<!-- Музыка (включается только по нажатию) -->
+<button class="music" id="musicBtn" type="button">🎵 включить музыку</button>
+
+<!-- ============ ЭКРАН 1 ============ -->
+<section class="screen active" id="s1">
+  <div class="inner">
+    <div class="big-heart">💗</div>
+    <h1 class="title" id="name">Маюша</h1>
+    <p class="subtitle" id="subtitle"></p>
+    <button class="btn" id="openBtn" type="button">Открыть письмо 💌</button>
+  </div>
+</section>
+
+<!-- ============ ЭКРАН 2 ============ -->
+<section class="screen" id="s2">
+  <div class="inner">
+    <article class="letter">
+      <h2 id="letterTitle"></h2>
+      <div id="letterBody"></div>
+      <p class="sign" id="sign"></p>
+      <button class="btn" id="nextBtn" type="button">Ещё кое-что… 💗</button>
+    </article>
+  </div>
+</section>
+
+<!-- ============ ЭКРАН 3 ============ -->
+<section class="screen" id="s3">
+  <div class="inner">
+    <div class="big-heart">❤️</div>
+    <h2 class="final-title" id="finalTitle"></h2>
+    <div class="row">
+      <button class="btn" id="eggBtn" type="button" style="animation:none"></button>
+      <p class="egg-msg" id="eggMsg"></p>
+      <button class="btn ghost" id="shareBtn" type="button">Поделиться 💌</button>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   ВСЕ ТЕКСТЫ — ЗДЕСЬ. Меняй только то, что в кавычках.
+   ===================================================================== */
+const CONFIG = {
+  name: 'Маюша',                                   // имя на первом экране
+  subtitle: 'у меня для тебя кое-что есть…',        // подпись под именем
+  openButton: 'Открыть письмо 💌',                  // кнопка 1-го экрана
+
+  letterTitle: 'Моя Маюша',                         // заголовок письма
+
+  // Абзацы письма — добавляй/удаляй строки как хочешь
+  letter: [
+    'Маюша, я тут пытаюсь учиться сайты фигачить, вот пробую сделать, чтобы через тг открывалось.',
+    'Ты вообще у меня самая-самая лучшая, ну самая-самая-самая.',
+    'Ты самая красивая всегда: когда нарядная, когда с утра не хочешь вставать, всегда.',
+    'Ты моя самая-самая любимая, и я тебя очень сильно люблю ❤️❤️',
+    'Спасибо за то, что ты есть, за то, что терпишь меня. Я тебя очень сильно люблю.'
+  ],
+  sign: 'Твой Данюша',                               // подпись
+  nextButton: 'Ещё кое-что… 💗',                    // кнопка в конце письма
+
+  finalTitle: 'Я тебя люблю ❤️',                    // финальная надпись
+  eggButton: 'Нажми, если я чунгачанга',            // пасхалка: кнопка
+  eggMessage: 'Ты — моя шмыгля 🥹 Самая любимая шмыгля на свете. А чунгачанга — это я, и я весь твой.', // пасхалка: сообщение
+
+  // Текст для кнопки «Поделиться»
+  shareText: 'Маюша, ты лучшая, красивая и самая любимая. Я тебя люблю ❤️'
+};
+
+/* ============ Подставляем тексты на страницу ============ */
+const $ = id => document.getElementById(id);
+$('name').textContent = CONFIG.name;
+$('subtitle').textContent = CONFIG.subtitle;
+$('openBtn').textContent = CONFIG.openButton;
+$('letterTitle').textContent = CONFIG.letterTitle;
+$('sign').textContent = CONFIG.sign;
+$('nextBtn').textContent = CONFIG.nextButton;
+$('finalTitle').textContent = CONFIG.finalTitle;
+$('eggBtn').textContent = CONFIG.eggButton;
+$('eggMsg').textContent = CONFIG.eggMessage;
+document.title = CONFIG.name + ' 💌';
+CONFIG.letter.forEach(t => {
+  const p = document.createElement('p');
+  p.textContent = t;
+  $('letterBody').appendChild(p);
+});
+
+/* ============ Фон: сердечки и лепестки ============ */
+const HEARTS = ['💗','💖','💕','🤍','💜','✨'];
+function makeBackground() {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nHearts = reduce ? 0 : 14;   // мало элементов — быстро и без тормозов
+  const nPetals = reduce ? 0 : 14;
+  for (let i = 0; i < nHearts; i++) {
+    const h = document.createElement('span');
+    h.className = 'float-heart';
+    h.textContent = HEARTS[i % HEARTS.length];
+    h.style.left = Math.random() * 100 + '%';
+    h.style.fontSize = (14 + Math.random() * 20) + 'px';
+    h.style.animationDuration = (9 + Math.random() * 9) + 's';
+    h.style.animationDelay = (-Math.random() * 14) + 's';
+    $('layerHearts').appendChild(h);
+  }
+  for (let i = 0; i < nPetals; i++) {
+    const p = document.createElement('span');
+    p.className = 'petal';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (7 + Math.random() * 7) + 's';
+    p.style.animationDelay = (-Math.random() * 10) + 's';
+    p.style.transform = 'scale(' + (0.6 + Math.random() * 0.8) + ')';
+    $('layerPetals').appendChild(p);
+  }
+}
+makeBackground();
+
+/* ============ Лёгкий параллакс (палец / мышь) ============ */
+function parallax(x, y) {
+  const dx = (x / innerWidth - 0.5), dy = (y / innerHeight - 0.5);
+  $('layerHearts').style.transform = `translate(${dx * -22}px, ${dy * -22}px)`;
+  $('layerPetals').style.transform = `translate(${dx * 12}px, ${dy * 12}px)`;
+}
+addEventListener('mousemove', e => parallax(e.clientX, e.clientY), { passive: true });
+addEventListener('touchmove', e => parallax(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+
+/* ============ Переключение экранов ============ */
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = $(id);
+  el.classList.add('active');
+  el.scrollTop = 0;
+}
+
+/* ============ Всплеск сердечек ============ */
+function burst(x, y, n = 14) {
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('span');
+    s.className = 'burst';
+    s.textContent = HEARTS[Math.floor(Math.random() * HEARTS.length)];
+    const a = Math.random() * Math.PI * 2, r = 70 + Math.random() * 110;
+    s.style.left = x + 'px'; s.style.top = y + 'px';
+    s.style.setProperty('--dx', Math.cos(a) * r + 'px');
+    s.style.setProperty('--dy', Math.sin(a) * r + 'px');
+    s.style.setProperty('--rot', (Math.random() * 80 - 40) + 'deg');
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1500);
+  }
+}
+// Сердечки там, куда тапнули (только на финальном экране)
+addEventListener('pointerdown', e => {
+  if ($('s3').classList.contains('active') && !e.target.closest('button')) burst(e.clientX, e.clientY, 8);
+});
+
+/* ============ Плавное появление абзацев письма при прокрутке ============ */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('show'); io.unobserve(en.target); } });
+}, { root: $('s2'), threshold: 0.3 });
+document.querySelectorAll('.letter p').forEach(p => io.observe(p));
+
+/* ============ Кнопки ============ */
+$('openBtn').addEventListener('click', e => {
+  burst(e.clientX, e.clientY, 18);
+  setTimeout(() => show('s2'), 450);
+});
+$('nextBtn').addEventListener('click', e => {
+  burst(e.clientX, e.clientY, 18);
+  setTimeout(() => {
+    show('s3');
+    const r = $('finalTitle').getBoundingClientRect();
+    // залп сердечек при появлении финала
+    [0, 350, 700].forEach(d => setTimeout(() => burst(innerWidth / 2, r.top + 20, 16), d));
+  }, 450);
+});
+$('eggBtn').addEventListener('click', e => {
+  $('eggMsg').classList.add('show');
+  burst(e.clientX, e.clientY, 24);
+});
+
+/* ============ Поделиться: Web Share API → копирование ============ */
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
+  try { // запасной способ для старых WebView
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy'); ta.remove(); return ok;
+  } catch (_) { return false; }
+}
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+$('shareBtn').addEventListener('click', async () => {
+  const data = { title: CONFIG.name + ' 💌', text: CONFIG.shareText, url: location.href };
+  if (navigator.share) {
+    try { await navigator.share(data); return; } catch (err) { if (err && err.name === 'AbortError') return; }
+  }
+  const ok = await copyText(CONFIG.shareText + ' ' + location.href);
+  toast(ok ? 'Скопировано 💗' : 'Не удалось скопировать');
+});
+
+/* ============ Музыка: нежная «музыкальная шкатулка» ============
+   Генерируется прямо в браузере (Web Audio), файлов не нужно.
+   Запускается ТОЛЬКО по нажатию — Telegram автозапуск блокирует. */
+let ctx = null, timer = null, playing = false, step = 0;
+// Ноты (Гц): мягкая мелодия в до-мажоре; 0 — пауза
+const MELODY = [523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
+                523.25, 659.25, 783.99, 1046.5, 880.00, 783.99, 659.25, 0];
+const BASS   = [130.81, 0, 196.00, 0, 174.61, 0, 196.00, 0];
+
+function tone(freq, time, dur, vol, type) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, time);
+  g.gain.exponentialRampToValueAtTime(vol, time + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(time); o.stop(time + dur + 0.05);
+}
+function tick() {
+  const t = ctx.currentTime + 0.05;
+  const f = MELODY[step % MELODY.length];
+  if (f) tone(f, t, 1.4, 0.07, 'sine');
+  const b = BASS[step % BASS.length];
+  if (b) tone(b, t, 1.8, 0.06, 'triangle');
+  step++;
+}
+$('musicBtn').addEventListener('click', () => {
+  if (!playing) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { toast('Звук не поддерживается'); return; }
+    ctx = ctx || new AC();
+    if (ctx.state === 'suspended') ctx.resume();
+    timer = setInterval(tick, 480);
+    playing = true; $('musicBtn').textContent = '🔇 выключить музыку';
+  } else {
+    clearInterval(timer); playing = false;
+    $('musicBtn').textContent = '🎵 включить музыку';
+  }
+});
+// Если свернули страницу — ставим музыку на паузу
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && playing) $('musicBtn').click();
+});
+</script>
+</body>
+</html>
